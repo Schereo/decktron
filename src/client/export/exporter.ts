@@ -184,7 +184,10 @@ export async function exportDeckToPdfFile(
           0.9,
         ),
       );
-      const image = await pdf.embedJpg(await jpeg.arrayBuffer());
+      // The canvas belongs to the slide's frame, so its ArrayBuffer comes from
+      // the frame's realm and fails pdf-lib's `instanceof ArrayBuffer` check.
+      // A Uint8Array from this realm over the same bytes passes it.
+      const image = await pdf.embedJpg(new Uint8Array(await jpeg.arrayBuffer()));
       const page = pdf.addPage([PDF_PAGE_WIDTH, PDF_PAGE_HEIGHT]);
       page.drawImage(image, { x: 0, y: 0, width: PDF_PAGE_WIDTH, height: PDF_PAGE_HEIGHT });
 
